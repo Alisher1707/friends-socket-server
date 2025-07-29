@@ -24,6 +24,11 @@ httpServer.listen( 3_000, () => {
 io.on( "connection", websocket => {
 
 	websockets.push( websocket )
+	
+	// Yangi ulanishda mavjud userlar ro'yxatini yuborish
+	if ( usersGeoJSONCollection.features.length > 0 ) {
+		websocket.emit( "existing_users", usersGeoJSONCollection )
+	}
 
 	websocket.on( "new_user", user => {
 

@@ -5,8 +5,9 @@
 	"main": "index.js",
 	"type": "module",
 	"scripts": {
-		"dev": "node --watch index.js",
-		"start": "node index.js"
+		"cleanup": "node cleanup-port.js",
+		"dev": "node cleanup-port.js && node --watch index.js",
+		"start": "node cleanup-port.js && node index.js"
 	},
 	"keywords": [],
 	"author": "",
