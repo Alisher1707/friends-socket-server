@@ -44,7 +44,18 @@ io.on( "connection", websocket => {
 			}
 		}
 
+		// Agar 100 tadan ko'p user bo'lsa, eng birinchisini olib tashlash
+		if (usersGeoJSONCollection.features.length >= 100) {
+			const removedUser = usersGeoJSONCollection.features.shift()
+			
+			// Barcha clientlarga olib tashlangan user haqida xabar yuborish
+			for (const _websocket of websockets) {
+				_websocket.emit("user_removed", removedUser)
+			}
+		}
+
 		usersGeoJSONCollection.features.push( userGeoJSON )
+
 
 		websocket.emit( "new_user", usersGeoJSONCollection )
 
@@ -57,5 +68,25 @@ io.on( "connection", websocket => {
 		}
 	} )
 
-	console.log( "New user..." )
+	// Handle private messages
+	websocket.on("private_message", ({ targetUsername, message, fromUser }) => {
+		for (const _websocket of websockets) {
+			if (_websocket.id !== websocket.id) {
+				_websocket.emit("private_message_received", {
+					fromUser,
+					message,
+					targetUsername
+				})
+			}
+		}
+	})
+
+	// Handle user disconnect
+	websocket.on("disconnect", () => {
+		// Remove from websockets array
+		const index = websockets.indexOf(websocket)
+		if (index > -1) {
+			websockets.splice(index, 1)
+		}
+	})
 } )
